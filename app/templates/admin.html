@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Administration</h1>
+
+  <div class="card">
+    <h2>Create a user</h2>
+    <p class="caption">An invitation email with an activation link is sent to the address below.</p>
+    <form method="post" action="/admin/users" class="stack">
+      <div class="form-row">
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" required>
+      </div>
+      <div class="form-row">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <button class="btn" type="submit">Create user &amp; send invite</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Users</h2>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.full_name }}</td>
+          <td class="muted">{{ u.email }}</td>
+          <td>
+            {% if u.role == 'admin' %}<span class="badge badge-accent">Admin</span>
+            {% else %}<span class="badge">User</span>{% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}<span class="badge badge-success">Active</span>
+            {% else %}<span class="badge badge-warning">Pending activation</span>{% endif %}
+          </td>
+          <td class="muted">{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="actions">
+            {% if u.id == current_user.id %}
+            <span class="caption">You</span>
+            {% else %}
+            <form method="post" action="/admin/users/{{ u.id }}/delete" class="js-confirm"
+                  data-title="Delete user"
+                  data-message="Delete {{ u.email }}? All of their files, secrets and share links are removed. Audit records are kept."
+                  data-confirm-label="Delete" style="display:inline">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Settings</h2>
+    <form method="post" action="/admin/settings" class="stack">
+      <div class="form-row">
+        <label for="invite_ttl_hours">Invitation link lifetime (hours)</label>
+        <input type="number" id="invite_ttl_hours" name="invite_ttl_hours"
+               min="1" max="720" value="{{ invite_ttl_hours }}" required style="max-width:160px">
+      </div>
+      <button class="btn" type="submit">Save settings</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Audit log</h2>
+    <p class="caption">Immutable record of all significant actions. Open the full log to search and page through entries.</p>
+    <a class="btn btn-secondary" href="/admin/audit">Open the full audit log</a>
+  </div>
+</div>
+{% endblock %}

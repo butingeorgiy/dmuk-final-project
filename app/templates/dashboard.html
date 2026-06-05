@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Files &amp; secrets{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Files &amp; secrets</h1>
+
+  <div class="card">
+    <h2>Upload a file</h2>
+    <p class="caption">The file is encrypted on the server (AES-256-GCM). The plaintext is never written to disk.</p>
+    <form method="post" action="/dashboard/files" enctype="multipart/form-data" class="stack">
+      <div class="form-row">
+        <input type="file" name="file" required>
+      </div>
+      <button class="btn" type="submit">Upload file</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Create a text secret</h2>
+    <p class="caption">Store a password, token, key or note — encrypted at rest.</p>
+    <form method="post" action="/dashboard/secrets" class="stack">
+      <div class="form-row">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" placeholder="e.g. Production DB password" required>
+      </div>
+      <div class="form-row">
+        <label for="content">Secret content</label>
+        <textarea id="content" name="content" required></textarea>
+      </div>
+      <button class="btn" type="submit">Create secret</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Your items</h2>
+    {% if items %}
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Name</th><th>Size</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            {% if item.type == 'file' %}<span class="badge badge-accent">File</span>
+            {% else %}<span class="badge">Secret</span>{% endif %}
+          </td>
+          <td>{{ item.original_name }}</td>
+          <td class="muted">{{ item.size }} B</td>
+          <td class="muted">{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="actions">
+            {% if item.type == 'file' %}
+            <a class="btn btn-secondary btn-sm" href="/dashboard/items/{{ item.id }}/download">Download</a>
+            {% else %}
+            <a class="btn btn-secondary btn-sm" href="/dashboard/items/{{ item.id }}/reveal">Reveal</a>
+            {% endif %}
+            <a class="btn btn-secondary btn-sm" href="/shares?item_id={{ item.id }}">Share</a>
+            <form method="post" action="/dashboard/items/{{ item.id }}/delete" class="js-confirm"
+                  data-title="Delete item" data-message="Delete &quot;{{ item.original_name }}&quot;? This also removes all of its share links." data-confirm-label="Delete"
+                  style="display:inline">
+              <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No files or secrets yet. Upload a file or create a secret to get started.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

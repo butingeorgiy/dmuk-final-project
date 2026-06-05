@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %} · {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  {% if current_user %}
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="/dashboard">{{ app_name }}</a>
+      <nav class="nav">
+        <a href="/dashboard" class="{{ 'active' if active_nav == 'dashboard' else '' }}">Files &amp; secrets</a>
+        <a href="/shares" class="{{ 'active' if active_nav == 'shares' else '' }}">Share links</a>
+        {% if current_user.role == 'admin' %}
+        <a href="/admin" class="{{ 'active' if active_nav == 'admin' else '' }}">Admin</a>
+        {% endif %}
+        <span class="caption">{{ current_user.email }}</span>
+        <form method="post" action="/logout" style="display:inline">
+          <button class="btn btn-secondary btn-sm" type="submit">Log out</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+  {% endif %}
+
+  <main>
+    {% set ok = request.query_params.get('ok') %}
+    {% set err = request.query_params.get('error') %}
+    {% if ok or err %}
+    <div class="container" style="padding-bottom:0">
+      {% if ok %}<div class="alert alert-success">{{ ok }}</div>{% endif %}
+      {% if err %}<div class="alert alert-error">{{ err }}</div>{% endif %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

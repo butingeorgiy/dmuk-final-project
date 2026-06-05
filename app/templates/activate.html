@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Activate your account{% endblock %}
+{% block content %}
+<div class="container-narrow">
+  <div class="card stack">
+    <div>
+      <h1 class="center">Activate your account</h1>
+      <p class="caption center">Welcome, {{ user_full_name }}. Complete all three steps below to finish setting up your account.</p>
+    </div>
+
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/activate/{{ token }}" class="stack">
+      <div>
+        <h2>1. Set a password</h2>
+        <div class="form-row">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+        </div>
+        <div class="form-row">
+          <label for="password_confirm">Confirm password</label>
+          <input type="password" id="password_confirm" name="password_confirm" required minlength="8" autocomplete="new-password">
+        </div>
+        <p class="caption">At least 8 characters.</p>
+      </div>
+
+      <hr class="sep">
+
+      <div>
+        <h2>2. Set up two-factor authentication</h2>
+        <p class="caption">Scan this QR code with an authenticator app (e.g. Google Authenticator).</p>
+        <img class="qr" src="{{ qr_data_uri }}" alt="TOTP QR code">
+        <p class="caption">Can't scan? Enter this key manually:</p>
+        <p class="mono center">{{ totp_secret }}</p>
+      </div>
+
+      <hr class="sep">
+
+      <div>
+        <h2>3. Confirm the code</h2>
+        <div class="form-row">
+          <label for="totp_code">Enter the current 6-digit code</label>
+          <input type="text" id="totp_code" name="totp_code" inputmode="numeric" pattern="[0-9]*"
+                 autocomplete="one-time-code" placeholder="123456" required>
+        </div>
+      </div>
+
+      <button class="btn" type="submit" style="width:100%">Activate account</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

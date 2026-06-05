@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row-between">
+    <h1>Audit log</h1>
+    <a class="btn btn-secondary btn-sm" href="/admin">Back to admin</a>
+  </div>
+  <p class="caption">Immutable, append-only record of all significant actions. Filtering and pagination are applied on the server.</p>
+
+  <div class="card">
+    <h2>Filters</h2>
+    <form method="get" action="/admin/audit">
+      <div class="filter-grid">
+        <div class="form-row">
+          <label for="time_from">From (UTC)</label>
+          <input type="datetime-local" id="time_from" name="time_from" value="{{ fv.time_from }}">
+        </div>
+        <div class="form-row">
+          <label for="time_to">To (UTC)</label>
+          <input type="datetime-local" id="time_to" name="time_to" value="{{ fv.time_to }}">
+        </div>
+        <div class="form-row">
+          <label for="user_id">User ID</label>
+          <input type="number" id="user_id" name="user_id" min="1" value="{{ fv.user_id }}"
+                 {{ 'disabled' if fv.anonymous else '' }}>
+        </div>
+        <div class="form-row checkbox-row" style="align-self:end">
+          <input type="checkbox" id="anonymous" name="anonymous" value="1" {{ 'checked' if fv.anonymous else '' }}>
+          <label for="anonymous">Anonymous / system only (—)</label>
+        </div>
+        <div class="form-row">
+          <label for="ip">IP contains</label>
+          <input type="text" id="ip" name="ip" value="{{ fv.ip }}" placeholder="e.g. 10.0.0">
+        </div>
+        <div class="form-row">
+          <label for="action">Action</label>
+          <select id="action" name="action">
+            <option value="">All</option>
+            {% for a in actions %}
+            <option value="{{ a }}" {{ 'selected' if fv.action == a else '' }}>{{ a }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="resource_type">Resource type</label>
+          <select id="resource_type" name="resource_type">
+            <option value="">All</option>
+            {% for r in resource_types %}
+            <option value="{{ r }}" {{ 'selected' if fv.resource_type == r else '' }}>{{ r }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="resource_id">Resource ID</label>
+          <input type="text" id="resource_id" name="resource_id" value="{{ fv.resource_id }}">
+        </div>
+        <div class="form-row">
+          <label for="details">Details contains</label>
+          <input type="text" id="details" name="details" value="{{ fv.details }}" placeholder="substring of details">
+        </div>
+        <div class="form-row">
+          <label for="page_size">Page size</label>
+          <select id="page_size" name="page_size">
+            {% for ps in allowed_page_sizes %}
+            <option value="{{ ps }}" {{ 'selected' if page_size == ps else '' }}>{{ ps }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="row-between" style="margin-top:8px">
+        <button class="btn" type="submit">Apply filters</button>
+        <a class="btn btn-secondary" href="{{ reset_url }}">Reset filters</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="row-between">
+      <h2 style="margin:0">Entries</h2>
+      <span class="caption">
+        {% if total %}Showing {{ showing_from }}–{{ showing_to }} of {{ total }}{% else %}0 entries{% endif %}
+        · page {{ page }} of {{ pages }}
+      </span>
+    </div>
+
+    {% if rows %}
+    <table>
+      <thead>
+        <tr><th>Time (UTC)</th><th>User</th><th>IP</th><th>Action</th><th>Resource</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        {% for e in rows %}
+        <tr>
+          <td class="muted">{{ e.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td class="muted">{{ e.user_id if e.user_id is not none else '—' }}</td>
+          <td class="muted">{{ e.ip or '—' }}</td>
+          <td><span class="mono">{{ e.action }}</span></td>
+          <td class="muted">
+            {{ e.resource_type or '—' }}{{ '#' ~ e.resource_id if e.resource_id else '' }}
+          </td>
+          <td class="caption mono details-cell" title="{{ e.extra_metadata if e.extra_metadata else '' }}">{{ e.extra_metadata if e.extra_metadata else '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <nav class="pagination" aria-label="Audit pagination">
+      {% if page > 1 %}
+      <a class="btn btn-secondary btn-sm" href="{{ first_url }}">« First</a>
+      <a class="btn btn-secondary btn-sm" href="{{ prev_url }}">‹ Prev</a>
+      {% else %}
+      <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.5">« First</span>
+      <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.5">‹ Prev</span>
+      {% endif %}
+      <span class="caption">Page {{ page }} / {{ pages }}</span>
+      {% if page < pages %}
+      <a class="btn btn-secondary btn-sm" href="{{ next_url }}">Next ›</a>
+      <a class="btn btn-secondary btn-sm" href="{{ last_url }}">Last »</a>
+      {% else %}
+      <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.5">Next ›</span>
+      <span class="btn btn-secondary btn-sm" aria-disabled="true" style="opacity:.5">Last »</span>
+      {% endif %}
+    </nav>
+    {% else %}
+    <div class="empty">No audit entries match these filters.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

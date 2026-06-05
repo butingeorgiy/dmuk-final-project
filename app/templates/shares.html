@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Share links{% endblock %}
+{% block content %}
+<div class="container">
+  <h1>Share links</h1>
+
+  <div class="card">
+    <h2>Create a share link</h2>
+    {% if items %}
+    <form method="post" action="/shares" class="stack">
+      <div class="form-row">
+        <label for="item_id">Item to share</label>
+        <select id="item_id" name="item_id" required>
+          {% for item in items %}
+          <option value="{{ item.id }}" {{ 'selected' if selected_item_id == item.id else '' }}>
+            {{ '[File] ' if item.type == 'file' else '[Secret] ' }}{{ item.original_name }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="expires_at">Expires at (UTC) — required</label>
+        <input type="datetime-local" id="expires_at" name="expires_at" required>
+      </div>
+      <div class="form-row checkbox-row">
+        <input type="checkbox" id="is_one_time" name="is_one_time" value="1">
+        <label for="is_one_time">One-time link (becomes unavailable after the first view)</label>
+      </div>
+      <div class="form-row">
+        <label for="password">Password (optional)</label>
+        <input type="password" id="password" name="password" autocomplete="new-password"
+               placeholder="Leave empty for no password">
+        <p class="caption">If set, the recipient must enter it; the content key is derived from it (Argon2id).</p>
+      </div>
+      <button class="btn" type="submit">Create link</button>
+    </form>
+    {% else %}
+    <div class="empty">You have no files or secrets to share yet. <a href="/dashboard">Add one first.</a></div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Your share links</h2>
+    {% if links %}
+    <table>
+      <thead>
+        <tr><th>Item</th><th>Status</th><th>Options</th><th>Expires (UTC)</th><th>Link</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for link in links %}
+        {% if not link.is_active %}{% set status = 'Revoked' %}{% set badge = 'badge-error' %}
+        {% elif link.expires_at <= now %}{% set status = 'Expired' %}{% set badge = 'badge-warning' %}
+        {% elif link.is_one_time and link.is_viewed %}{% set status = 'Viewed' %}{% set badge = 'badge-warning' %}
+        {% else %}{% set status = 'Active' %}{% set badge = 'badge-success' %}{% endif %}
+        <tr>
+          <td>{{ link.item.original_name }}</td>
+          <td><span class="badge {{ badge }}">{{ status }}</span></td>
+          <td class="muted">
+            {{ 'One-time' if link.is_one_time else 'Reusable' }}{{ ' · Password' if link.requires_password else '' }}
+          </td>
+          <td class="muted">{{ link.expires_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <input type="text" class="mono" readonly value="{{ base_url }}/s/{{ link.token }}"
+                   onclick="this.select()" style="min-width:220px">
+          </td>
+          <td class="actions">
+            {% if link.is_active %}
+            <form method="post" action="/shares/{{ link.id }}/revoke" class="js-confirm"
+                  data-title="Revoke link" data-message="Revoke this share link? It will immediately stop working."
+                  data-confirm-label="Revoke" style="display:inline">
+              <button class="btn btn-danger btn-sm" type="submit">Revoke</button>
+            </form>
+            {% else %}
+            <span class="caption">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No share links yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

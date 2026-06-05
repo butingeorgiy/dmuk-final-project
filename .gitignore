@@ -1,0 +1,73 @@
+# =============================================================================
+# SecureShare — .gitignore
+# Security-first: never commit secrets, local-only tooling, runtime data, or
+# generated junk. Small machine-readable coverage evidence is kept in reports/.
+# =============================================================================
+
+# --- Secrets & environment (NEVER commit) ----------------------------------
+.env
+*.env
+.env.*
+!.env.example
+SMTP_CREDS.txt
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa
+id_rsa.*
+*credentials*.json
+
+# --- Local-only tooling (developer machine only) ---------------------------
+# Live end-to-end HTTP driver: used locally for AI/manual testing only.
+# Must never enter the git index.
+scripts/e2e.py
+
+# --- Application runtime data ----------------------------------------------
+data/                 # encrypted-file store (ciphertext on disk)
+pgdata/               # local PostgreSQL data volume (if bind-mounted)
+*.sqlite3
+*.db
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+ENV/
+.Python
+
+# --- Test / coverage (generated; committed XML evidence lives in reports/) --
+/.coverage
+/.coverage.*
+/coverage.xml
+htmlcov/
+.pytest_cache/
+.tox/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# --- OS / editor -----------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared via {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="container-narrow">
+    <div class="card stack">
+      <div class="center">
+        <a class="brand" href="/">{{ app_name }}</a>
+        <p class="caption">Someone shared this with you securely.</p>
+      </div>
+
+      {% if view_status == 'password' %}
+      <h1 class="center">Password required</h1>
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+      <form method="post" action="/s/{{ token }}" class="stack">
+        <div class="form-row">
+          <label for="password">Enter the password</label>
+          <input type="password" id="password" name="password" required autofocus>
+        </div>
+        <button class="btn" type="submit" style="width:100%">Unlock</button>
+      </form>
+
+      {% elif view_status == 'text' %}
+      <h1 class="center">{{ item_name }}</h1>
+      <p class="caption">Shared secret:</p>
+      <div class="secret-box">{{ secret_text }}</div>
+
+      {% elif view_status == 'file' %}
+      <h1 class="center">{{ item_name }}</h1>
+      <p class="caption center">A file has been shared with you.</p>
+      <form method="post" action="/s/{{ token }}/download">
+        {% if password is not none %}<input type="hidden" name="password" value="{{ password }}">{% endif %}
+        <button class="btn" type="submit" style="width:100%">Download</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
